@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ODDBALL DAILY — Rarest Right Answer Wins</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101830'/%3E%3Cpolygon points='16,5 26,16 16,27 6,16' fill='%23f5c04e'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23101830'/%3E%3C/svg%3E" />
+  <meta
+    name="description"
+    content="Daily shared trivia game (UTC date) where everyone gets the same 3 open questions — free-text answers judged honestly by Pollinations models; the rarest right answer scores highest."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.70/dist/connect.js"
+  ></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">◆</div>
+      <div>
+        <div class="brand-title">ODDBALL DAILY</div>
+        <div class="brand-sub" id="date-sub">UTC DAILY · RAREST RIGHT ANSWER</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="mode-switch" role="tablist">
+        <button type="button" class="mode-btn active" data-mode="daily">Daily 3</button>
+        <button type="button" class="mode-btn" data-mode="practice">Practice</button>
+      </div>
+      <label class="picker-pill">
+        <span class="dot-gold"></span>
+        <select id="model-select" aria-label="Text model">
+          <option value="openai/gpt-6-luna">gpt-6-luna</option>
+          <option value="tencent/hy4-flash">hy4-flash</option>
+          <option value="deepseek/deepseek-v4.1-flash-1017">deepseek-v4.1-flash</option>
+        </select>
+      </label>
+      <div class="cost-pill" id="cost-text">0 calls · $0.0000</div>
+      <polli-connect
+        id="polli-connect"
+        app-key="pk_8hdDoQsnCnebWH3s"
+        models="text"
+        budget="1"
+        expiry="7"
+        permissions="profile,usage"
+        label="Connect Pollinations"
+      ></polli-connect>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="alert-bar" id="alert-bar" role="alert" hidden>
+      <span id="alert-text"></span>
+      <button type="button" class="alert-close" id="alert-close" aria-label="Dismiss error">×</button>
+    </div>
+
+    <div class="auth-banner" id="auth-banner">
+      <strong>Daily board live (UTC).</strong> Connect Pollinations above (<code>text</code> only, <code>$1</code> safety cap) to judge your free-text answers for accuracy and rarity (~<strong>$0.0002</strong> per answer on quest credit).
+    </div>
+
+    <section class="studio-grid">
+      <div class="prompt-card">
+        <div class="round-head">
+          <span class="round-pill" id="round-pill">QUESTION 1 OF 3</span>
+          <span class="score-pill" id="total-pill">TOTAL 0 / 300</span>
+        </div>
+
+        <h1 class="question-text" id="question-text">Loading today's question…</h1>
+
+        <form id="answer-form" class="answer-form">
+          <input
+            type="text"
+            id="answer-input"
+            maxlength="80"
+            placeholder="Think past the obvious answer…"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-gold" id="submit-btn">LOCK IN →</button>
+        </form>
+
+        <div class="result-card" id="result-card" hidden>
+          <div class="result-head">
+            <span class="tier-badge" id="tier-badge">RARE</span>
+            <strong class="rarity-big" id="rarity-big">74</strong>
+          </div>
+          <div class="rarity-track"><div class="rarity-fill" id="rarity-fill" style="width:0%"></div></div>
+          <p class="verdict-line" id="verdict-line"></p>
+          <div class="compare-row">
+            <div class="compare-box">
+              <span>MOST OBVIOUS</span>
+              <strong id="common-ex"></strong>
+            </div>
+            <div class="compare-box gold">
+              <span>GEM ANSWER</span>
+              <strong id="rare-ex"></strong>
+            </div>
+          </div>
+          <div class="next-row">
+            <button type="button" class="btn-gold" id="next-btn">NEXT QUESTION →</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="board-card">
+        <div class="board-head">
+          <span>TODAY'S SCOREBOARD</span>
+          <span class="streak-pill" id="streak-pill">BEST 0</span>
+        </div>
+        <div id="round-list" class="round-list">
+          <div class="empty-msg">Lock in an answer to score rarity points (0–100). Wrong answers score 0.</div>
+        </div>
+        <button type="button" class="btn-copy" id="share-btn" hidden>Copy Share Grid</button>
+        <div class="meter-legend">
+          <span>0–29 Obvious</span>
+          <span>30–59 Uncommon</span>
+          <span>60–84 Rare</span>
+          <span>85–100 Oddball</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener noreferrer">
+        <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" height="22" />
+      </a>
+      <span>Zero backend · Quest credit ready</span>
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/armin-git/oddball-daily" target="_blank" rel="noopener noreferrer">Source</a>
+      <span>·</span>
+      <a href="https://github.com/pollinations/pollinations/issues/23934" target="_blank" rel="noopener noreferrer">Quest #23934</a>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
